@@ -161,6 +161,7 @@ function draw(s,t,hover){
  for(const [p,name] of s.pickups)treasure(name,X(p),Y(p)+Math.round(Math.sin(t/250)*2))
  if(!['Twins','Lava','Ghost'].includes(s.kind))for(let p of lake)rect(X(p)-9+Math.round(4*Math.sin(t/900+p)),Y(p)+10,6,1,'#67d8df')
  if(hover!=null&&!lake.has(hover))rect(X(hover)-14,Y(hover)-14,29,29,'#fff7bd44')
+ if(touch.active)touch.paint()
  function unit(p,fn,color){
  let x=X(p),y=Y(p)
  const glow=c.createRadialGradient(x,y,4,x,y,36)

@@ -2,21 +2,42 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dragonward III</title>
+<title>Dragonward II</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="touch.css">
 <main>
 <header>
-<canvas id="crest" width="22" height="24"></canvas><h1>Dragonward <em>III</em></h1>
+<canvas id="crest" width="22" height="24"></canvas><h1>Dragonward <em>II</em></h1>
+<button id="layout" aria-label="Interface settings" title="Interface settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="12" rx="2"/><path d="M6 20h6m-3-4v4"/><rect x="15" y="9" width="7" height="12" rx="1" fill="#192334"/></svg></button>
 <button id="sound" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6l-6 6"/></svg></button>
-<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Restart</button>
+<button id="reset" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>Restart</span></button>
 </header>
 <section>
 <div class="field">
+<div class="touchOnly score"><b id="stage"></b><span id="stars"></span><span id="steps"></span></div>
 <div class="frame">
 <canvas id="map" width="480" height="480" aria-label="Game board. Use arrows or WASD to move the knight."></canvas>
 <div id="end" hidden><article><h2 aria-live="polite" id="result"></h2><p id="reason"></p><button id="again">Play again</button></article></div>
 </div>
-<nav aria-label="Campaign map">
+<div id="controls" class="touchOnly">
+<div id="readout" role="status"></div>
+<div id="hands">
+<div id="actions">
+<button id="drawPath" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L17 3l4 4-12 12zM14 6l4 4"/></svg><span>Draw</span></button>
+<button id="go" disabled>Go</button>
+</div>
+<div id="pad" role="group" aria-label="Move the knight">
+<button data-key="w" aria-label="Move up">▲</button>
+<button data-key="a" aria-label="Move left">◀</button>
+<button data-key="s" aria-label="Move down">▼</button>
+<button data-key="d" aria-label="Move right">▶</button>
+</div>
+</div>
+<div id="tabs">
+<button id="campaignTab">Campaign</button><button id="lootTab">Power-ups</button><button id="helpTab">Help</button>
+</div>
+</div>
+<nav id="campaignMap" aria-label="Campaign map">
 <div class="routeTitle"><b>Campaign map</b><span id="total"></span></div>
 <div id="route"></div>
 <small id="saveWarning" hidden>Storage unavailable. Progress lasts for this session.</small>
@@ -37,6 +58,7 @@
 <div class="task" id="block"><canvas width="32" height="32"></canvas><div>Block the path<small>Seal every route to the castle.</small></div></div>
 <div class="task" id="trap"><canvas width="32" height="32"></canvas><div><span id="goal">Trap the dragon</span><small>Block every escape tile.</small></div></div>
 <hr>
+<div id="earlyLoot"><p>Power-ups appear from level 4. Win River Keep to unlock Ember Pass.</p></div>
 <div id="loot" hidden>
 <h2>Power-ups</h2>
 <div id="Obsidian"><canvas width="24" height="24"></canvas><span>Obsidian protects 6 wall tiles from lava.</span></div>
@@ -54,5 +76,19 @@
 </aside>
 </section>
 </main>
-<script src="game.js"></script><script src="art.js"></script><script src="play.js"></script>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<div class="sheetHeader"><h2 id="sheetTitle"></h2><button id="closeSheet" aria-label="Close">✕</button></div>
+<div id="settings" hidden>
+<label>Interface<select id="mode"><option value="auto">Automatic</option><option value="touch">Touch</option><option value="desktop">Desktop</option></select></label>
+<label>Touch D-pad<select id="hand"><option value="right">Right hand</option><option value="left">Left hand</option></select></label>
+</div>
+<div id="instructions" hidden>
+<p>Seal the way to the castle, then trap every dragon. Your steps leave walls only you can cross.</p>
+<p><b>Swipe</b> anywhere on the board for one step. Tap a direction or hold it to keep moving.</p>
+<p><b>Tap a tile</b> to preview a path. Tap it again or press Go. Tap anywhere to stop.</p>
+<p><b>Draw</b> lets you trace a path from your knight. Drag back to undo a step. Release to walk, or slide off the board to cancel.</p>
+</div>
+<div id="sheetContent"></div>
+</dialog>
+<script src="game.js"></script><script src="art.js"></script><script src="touch.js"></script><script src="play.js"></script>
 </html>

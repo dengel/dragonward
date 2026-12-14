@@ -30,7 +30,7 @@ function campaign(){
    button.setAttribute('aria-current',String(i===state.index))
    button.title=locked?'Win '+levels[i-1].name+' to unlock':bests[i]?'Best: '+bests[i]+' moves':'Play '+name
    button.innerHTML='<b>'+(locked?'&#128274;':i+1)+'</b>'+name+'<span>'+(locked?'LOCKED':rating(i,bests[i]))+'</span>'
-   button.onclick=()=>{if(i!==state.index){startLevel(i);map.scrollIntoView({block:'nearest'})}}
+   button.onclick=()=>{if(touch.active)touch.close();if(i!==state.index){startLevel(i);map.scrollIntoView({block:'nearest'})}}
    $('route').append(button)
  })
  $('total').textContent=total+' / '+levels.length*3+' ★'
@@ -92,7 +92,7 @@ function note(frequency){
  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2)
  osc.start();osc.stop(audio.currentTime+.21)
 }
-function stop(){clearTimeout(timer);held=null}
+function stop(){clearTimeout(timer);held=null;touch.cancel()}
 function update(){
  const won=state.outcome==='won'
  effects()
@@ -114,6 +114,7 @@ function update(){
  $('reason').textContent=won?rating(state.index,state.moves)+' · '+state.moves+' moves\n'+(last?'Final dragon defeated!':'Up next · '+levels[state.index+1].name):'The dragon reached the princess.'
  note(won?880:120)
  }
+ touch.refresh()
  draw(state,performance.now(),hover)
 }
 function startLevel(index){
@@ -149,7 +150,7 @@ function move(p){
 function directions(n){return {arrowleft:-1,a:-1,arrowright:1,d:1,arrowup:-n,w:-n,arrowdown:n,s:n}}
 window.onkeydown=e=>{
  const key=e.key.toLowerCase(),keys=directions(state.size)
- if(e.metaKey||e.ctrlKey||e.altKey)return
+ if($('sheet').open||e.metaKey||e.ctrlKey||e.altKey)return
  if(key==='r')return restart()
  if(!Object.hasOwn(keys,key))return
  e.preventDefault()
@@ -166,9 +167,10 @@ function tile(e){
  const n=state.size,b=map.getBoundingClientRect(),a=Math.floor((e.clientX-b.left)*(n+1)/b.width-.5),d=Math.floor((e.clientY-b.top)*(n+1)/b.height-.5)
  return Math.min(a,d)>=0&&Math.max(a,d)<n?a+d*n:null
 }
-map.onpointermove=e=>hover=tile(e)
+map.onpointermove=e=>{if(!touch.active)hover=tile(e)}
 map.onpointerleave=()=>hover=null
 map.onclick=e=>{
+ if(touch.active)return
  stop()
  const {lake,home,routes}=state
  const target=tile(e)
@@ -186,5 +188,6 @@ $('again').onclick=()=>{
  else restart()
 }
 $('sound').onclick=()=>{$('sound').setAttribute('aria-pressed',enabled=!enabled);note(550)}
+const touch=touchControls()
 startLevel(resume)
 setInterval(()=>draw(state,performance.now(),hover),80)

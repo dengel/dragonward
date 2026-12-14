@@ -1,8 +1,8 @@
-# 🐉 Dragonward III
+# 🐉 Dragonward II
 
 The king asked for a moat. You brought a pair of enchanted boots.
 
-**[Play Dragonward III in your browser](https://dengel.github.io/dragonward/)** · 10 levels · 30 stars · 1 very nervous royal family
+**[Play Dragonward II in your browser](https://dengel.github.io/dragonward/)** · 10 levels · 30 stars · 1 very nervous royal family
 
 ## 🛡️ Your first turn
 
@@ -12,7 +12,17 @@ You're the knight in blue. Every step leaves a magic wall behind you. You can wa
 2. **Watch for the detour.** If you leave a gap, the dragon will find it. Look for **Path sealed** to know you've closed every route.
 3. **Finish the trap.** Close in until the dragon has nowhere left to move. If it reaches the princess first, the kingdom would appreciate a second attempt.
 
-Use **WASD** or the **arrow keys** to step, or **click or tap** a tile to walk there. Press **R** to restart.
+On desktop, use **WASD** or the **arrow keys** to step, or **click** a tile to walk there. Press **R** to restart.
+
+### Playing on a phone or tablet
+
+- **Swipe anywhere on the board** for one step. Tap the D-pad for precision or hold a direction to keep moving.
+- **Tap a tile** to preview the gold route. Tap the same tile again or press **Go** to walk it.
+- **Choose Draw** and drag from the knight to trace your own path. Backtrack to erase steps, release to walk, or slide off the board to cancel.
+
+Tap the board to stop mid-walk. If something blocks your route, the knight stops and waits for your next move.
+
+Open the screen icon beside the sound button to switch between **Automatic**, **Touch**, and **Desktop**, or put the D-pad on your preferred side. Switching controls keeps the current game intact.
 
 ## 🗺️ The royal field guide
 

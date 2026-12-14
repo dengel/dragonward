@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragonward II</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>
+<canvas id="crest" width="22" height="24"></canvas><h1>Dragonward <em>II</em></h1>
+<button id="sound" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6l-6 6"/></svg></button>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Restart</button>
+</header>
+<section>
+<div class="field">
+<div class="frame">
+<canvas id="map" width="480" height="480" aria-label="Game board. Use arrows or WASD to move the knight."></canvas>
+<div id="end" hidden><article><h2 aria-live="polite" id="result"></h2><p id="reason"></p><button id="again">Play again</button></article></div>
+</div>
+<nav aria-label="Campaign map">
+<div class="routeTitle"><b>Campaign map</b><span id="total"></span></div>
+<div id="route"></div>
+<small id="saveWarning" hidden>Storage unavailable. Progress lasts for this session.</small>
+</nav>
+</div>
+<aside>
+<div class="stats"><span><i></i><b id="status">Your move</b></span><span>Moves <strong id="moves">0</strong></span></div>
+<div class="panel">
+<div class="eyebrow" id="chapter"></div>
+<h2 id="level"></h2>
+<div id="best"></div>
+<div id="targets"></div>
+<div id="challenge" hidden>
+<hr><b id="enemy"></b>
+<p id="ability"></p>
+<div id="effects" aria-live="polite"></div>
+</div>
+<div class="task" id="block"><canvas width="32" height="32"></canvas><div>Block the path<small>Seal every route to the castle.</small></div></div>
+<div class="task" id="trap"><canvas width="32" height="32"></canvas><div>Trap the dragon<small>Leave it nowhere to move.</small></div></div>
+<hr>
+<div id="loot" hidden>
+<h2>Power-ups</h2>
+<div id="Hourglass"><canvas width="24" height="24"></canvas><span>Freeze the dragon for 3 turns.</span></div>
+<div id="Lightning"><canvas width="24" height="24"></canvas><span>Take 3 swift steps, breaking ice.</span></div>
+<div id="Crystal"><canvas width="24" height="24"></canvas><span>Reinforce 6 wall tiles.</span></div>
+</div>
+<h2 id="how">How to play</h2>
+<div class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <b>WASD</b></div>
+<p id="help">Move one tile at a time or click a tile to walk. The dragon takes one step for each of yours.</p>
+<div class="magic"><canvas width="24" height="24" id="spell"></canvas><p>Each step leaves a magic wall. Only you can cross it.</p></div>
+</div>
+</aside>
+</section>
+</main>
+<script src="game.js"></script><script src="art.js"></script><script src="play.js"></script>
+</html>

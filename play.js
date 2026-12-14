@@ -1,0 +1,171 @@
+const saveKey='dragonward-v2'
+const bests=levels.map(()=>0)
+let resume=0
+try{
+ const save=JSON.parse(localStorage.getItem(saveKey))
+ if(save){
+   levels.forEach((_,i)=>{
+     const score=save.bests?.[i]
+     if(unlocked(i,bests)&&Number.isSafeInteger(score)&&score>0)bests[i]=score
+   })
+   if(Number.isInteger(save.level)&&levels[save.level]&&unlocked(save.level,bests))resume=save.level
+ }
+}catch{$('saveWarning').hidden=false}
+function saveProgress(level){
+ try{localStorage.setItem(saveKey,JSON.stringify({bests,level}))}
+ catch{$('saveWarning').hidden=false}
+}
+function rating(i,moves){
+ const n=stars(i,moves)
+ return '★'.repeat(n)+'☆'.repeat(3-n)
+}
+function campaign(){
+ $('route').replaceChildren()
+ let total=0
+ levels.forEach(({name},i)=>{
+   const button=document.createElement('button')
+   const locked=!unlocked(i,bests)
+   total+=stars(i,bests[i])
+   button.disabled=locked
+   button.setAttribute('aria-current',String(i===state.index))
+   button.title=locked?'Win '+levels[i-1].name+' to unlock':bests[i]?'Best: '+bests[i]+' moves':'Play '+name
+   button.innerHTML='<b>'+(locked?'&#128274;':i+1)+'</b>'+name+'<span>'+(locked?'LOCKED':rating(i,bests[i]))+'</span>'
+   button.onclick=()=>{if(i!==state.index)startLevel(i)}
+   $('route').append(button)
+ })
+ $('total').textContent=total+' / '+levels.length*3+' ★'
+ const i=state.index
+ $('best').textContent=rating(i,bests[i])+'  ·  '+(bests[i]?'Best in '+bests[i]+' moves':'No wins yet')
+ $('targets').textContent='3★ ≤ '+targets[i][0]+' moves   ·   2★ ≤ '+targets[i][1]
+}
+const abilities={
+ Fire:'Burns the nearest exposed wall every 10 turns. Crystal walls resist fire.',
+ Ice:'Freezes nearby tiles for 2 moves every 6 turns. Crystal walls resist ice.',
+ Shadow:'Teleports once when blocked or on turn 10. Crystal walls repel landings nearby.'
+}
+function effects(){
+ const s=state
+ if(!s.kind)return
+ const lines=[]
+ if(s.event)lines.push(s.event)
+ if(s.freeze)lines.push('Frozen ×'+s.freeze)
+ if(s.haste)lines.push('Swift ×'+s.haste)
+ if(!s.freeze&&!s.haste&&!s.outcome&&(s.moves-s.turns)%2){
+   lines.push(s.pickups.has(s.items[0])?'Collect the hourglass to sync steps':'Collect lightning to sync steps')
+ }
+ if(s.shield)lines.push('Crystal ×'+s.shield)
+ if(s.thaw)lines.push('Thaw in '+s.thaw)
+ if(s.kind==='Fire')lines.push('Fire in '+(10-s.turns%10))
+ if(s.kind==='Ice')lines.push('Ice in '+(6-s.turns%6))
+ if(s.kind==='Shadow')lines.push(s.blink?'Jump in ≤ '+Math.max(1,10-s.turns):'Jump spent')
+ $('effects').textContent=lines.join(' · ')
+ for(const [i,name] of Object.keys(treasures).entries()){
+   $(name).classList.toggle('spent',!s.pickups.has(s.items[i]))
+ }
+}
+let state,hover,audio,enabled=true,timer,held
+function note(frequency){
+ if(!enabled||!window.AudioContext)return
+ audio??=new AudioContext()
+ const osc=audio.createOscillator(),gain=audio.createGain()
+ osc.frequency.value=frequency
+ osc.connect(gain).connect(audio.destination)
+ gain.gain.setValueAtTime(.05,audio.currentTime)
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2)
+ osc.start();osc.stop(audio.currentTime+.21)
+}
+function stop(){clearTimeout(timer);held=null}
+function update(){
+ const won=state.outcome==='won'
+ effects()
+ $('moves').textContent=state.moves
+ $('status').textContent=won?'Victory':state.outcome?'Defeat':state.blocked?'Path sealed':'Your move'
+ $('block').classList.toggle('done',state.blocked)
+ $('trap').classList.toggle('done',won)
+ $('end').hidden=!state.outcome
+ if(state.outcome){
+ stop()
+ const last=state.index===levels.length-1
+ if(won){
+   record(bests,state)
+   campaign()
+   saveProgress(last?state.index:state.index+1)
+ }
+ $('result').textContent=won?(bests.every(Boolean)?'Kingdom saved!':'Princess saved!'):'Castle breached!'
+ $('again').textContent=!won?'Try again':last?'Back to Level 1':'Next level →'
+ $('reason').textContent=won?rating(state.index,state.moves)+' · '+state.moves+' moves\n'+(last?'Final dragon defeated!':'Up next · '+levels[state.index+1].name):'The dragon reached the princess.'
+ note(won?880:120)
+ }
+ draw(state,performance.now(),hover)
+}
+function startLevel(index){
+ stop()
+ hover=null
+ state=create(index)
+ $('chapter').textContent='Level '+(index+1)+' / '+levels.length
+ $('level').textContent=state.name
+ document.body.classList.toggle('advanced',!!state.kind)
+ $('challenge').hidden=$('loot').hidden=!state.kind
+ $('enemy').textContent=state.kind?state.kind+' Dragon':''
+ $('ability').textContent=abilities[state.kind]||''
+ $('help').textContent=state.kind?'Use arrows, WASD or click to move. Step on items to activate them. Restart to shuffle their locations.':'Move with the keys or click a tile. The dragon takes one step for each of yours.'
+ icon('#trap canvas',()=>{
+   c.resetTransform()
+   c.clearRect(0,0,32,32)
+   c.scale(.65,.65)
+   dragon(24,28,state.kind)
+   c.resetTransform()
+ })
+ campaign()
+ saveProgress(index)
+ paintGround(state)
+ update()
+}
+function restart(){startLevel(state.index)}
+function move(p){
+ if(!step(state,p))return false
+ if(!state.outcome)note(320+state.moves%4*40)
+ update();return true
+}
+const keys={arrowleft:-1,a:-1,arrowright:1,d:1,arrowup:-15,w:-15,arrowdown:15,s:15}
+window.onkeydown=e=>{
+ const key=e.key.toLowerCase()
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(key==='r')return restart()
+ if(!Object.hasOwn(keys,key))return
+ e.preventDefault()
+ if(e.repeat)return
+ stop();held=key
+ function walk(delay){
+ if(move(state.hero+keys[key])&&!state.outcome)timer=setTimeout(()=>walk(160),delay)
+ }
+ walk(280)
+}
+window.onkeyup=e=>{if(e.key.toLowerCase()===held)stop()}
+window.onblur=stop
+function tile(e){
+ const b=map.getBoundingClientRect(),a=Math.floor((e.clientX-b.left)*16/b.width-.5),d=Math.floor((e.clientY-b.top)*16/b.height-.5)
+ return Math.min(a,d)>=0&&Math.max(a,d)<15?a+d*15:null
+}
+map.onpointermove=e=>hover=tile(e)
+map.onpointerleave=()=>hover=null
+map.onclick=e=>{
+ stop()
+ const {lake,home,routes}=state
+ const target=tile(e)
+ if(target===null||lake.has(target)||(!state.haste&&state.ice.has(target)))return
+ function walk(){
+ if(target===state.dragon||(!state.haste&&state.ice.has(target)))return
+ const q=routes(target,new Set([home,state.dragon,...(state.haste?[]:state.ice)])).get(state.hero)
+ if(q!=null&&move(q)&&!state.outcome&&q!==target)timer=setTimeout(walk,160)
+ }
+ if(target!==home&&target!==state.dragon)walk()
+}
+$('reset').onclick=restart
+$('again').onclick=()=>{
+ if(state.outcome==='won')startLevel((state.index+1)%levels.length)
+ else restart()
+}
+$('sound').onclick=()=>{$('sound').setAttribute('aria-pressed',enabled=!enabled);note(550)}
+startLevel(resume)
+setInterval(()=>draw(state,performance.now(),hover),80)

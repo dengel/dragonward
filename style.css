@@ -84,3 +84,13 @@ nav{padding:16px 0 0}
  main{width:min(94%,calc(clamp(565px,100vh - 255px,720px) + 326px));padding:14px 0 18px}
  header{margin-bottom:16px}
 }
+#route{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:16px}
+#route button{white-space:normal;justify-content:space-between}
+#route:before{height:calc(50% + 7px);border-bottom:2px dashed #786344}
+#route span{margin-top:auto}
+#level{line-height:1.1}
+@media(max-width:580px){
+ #route button{font-size:11px;overflow-wrap:anywhere}
+ #route b{width:35px;height:35px}
+ #route button:disabled span{letter-spacing:0}
+}

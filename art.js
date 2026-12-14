@@ -8,6 +8,9 @@ function sprite(rows,colors,x,y,k=1){
 }
 const palette={o:'#15182a',r:'#d73541',d:'#872341',a:'#ff7151',y:'#ffda68',w:'#fff5d2',s:'#afbdd4',g:'#63739c',b:'#3074db',l:'#6eeaff',n:'#324379',p:'#e45992',v:'#933a72',t:'#ffbc87'}
 const dragonColors={
+ Lava:{r:'#e84a20',d:'#77302d',a:'#ffda59'},
+ Ghost:{r:'#54bbad',d:'#265871',a:'#c7fff2'},
+ King:{r:'#b7413c',d:'#702040',a:'#ffdf65'},
  Fire:{r:'#f14b16',d:'#ab221c',a:'#ffb529'},
  Ice:{r:'#3cb5ed',d:'#3157ae',a:'#b3ffff'},
  Shadow:{r:'#9651ed',d:'#482384',a:'#db9ffa',y:'#ff83cc'}
@@ -26,14 +29,18 @@ function icon(id,draw){c=document.querySelector(id).getContext('2d');draw();c=ct
 icon('#crest',()=>sprite('..yy......yy......yy/..ywy....ywwy....ywy/..yyyyyyyyyyyyyyyyyy/..ydyyyyyyyyyyyyyyry/..yyyyyyyyyyyyyyyyyy/..................../.yyyyyyyyyyyyyyyyyyyy/.ywwyyyyyyyyyyyyyyyyy/.yynnnnnnnnnnnnnnnnyy/.yynbbbbbbllbbbbbbnyy/.yynbbbbbbllbbbbbbnyy/.yynbbbbbllllbbbbbnyy/.yynbbblllwwlllbbbnyy/.yynbbbbbllllbbbbbnyy/..ynbbbbbbllbbbbbbny/..yynbbbbbllbbbbbnyy/...yynbbbbbbbbbbnyy/....yynnnnnnnnnnyy/.....yyyyyyyyyyyy/.......yyyyyyyy/.........yyyy',palette,0,1))
 for(let [id,fn] of [['#block canvas',castle],['#trap canvas',dragon]])icon(id,()=>{c.scale(.65,.65);fn(24,28)})
 icon('#spell',()=>{star(10,13,'#57f9fa');star(17,6,'#eaffff');star(17,19,'#28b4d2')})
-const X=p=>30+p%15*30,Y=p=>30+Math.floor(p/15)*30
+let width=15
+const X=p=>30+p%width*30,Y=p=>30+Math.floor(p/width)*30
 const ground=document.createElement('canvas')
-function paintGround({lake,index}){
-  ground.width=ground.height=480;c=ground.getContext('2d')
+function paintGround({lake,index,size,kind}){
+  width=size
+  const side=(size+1)*30
+  map.width=map.height=side
+  ground.width=ground.height=side;c=ground.getContext('2d')
   let seed=462+index*127
   function rnd(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
-  rect(0,0,480,480,'#102e2b')
-  for(let p=0;p<225;p++){
+  rect(0,0,side,side,'#102e2b')
+  for(let p=0;p<size*size;p++){
    let x=X(p)-15,y=Y(p)-15
    rect(x,y,30,30,'#28543d')
    rect(x+1,y+1,29,29,['#38764e','#39794e','#34734d','#35764f'][rnd(4)])
@@ -44,11 +51,15 @@ function paintGround({lake,index}){
    if(!rnd(6))rect(a+2,b-4,2,2,['#ffe797','#ffaf98','#e5fbd5'][rnd(3)])
    }
   }
+  if(kind==='Ghost')rect(0,0,side,side,'#11254388')
+  if(kind==='Lava')rect(0,0,side,side,'#7c201c80')
+  if(kind==='King')rect(0,0,side,side,'#27204b60')
+  if(kind!=='Lava'&&kind!=='Ghost'&&kind!=='Twins'){
   for(let p of lake){
    const x=X(p)-15,y=Y(p)-15
    rect(x,y,30,30,'#156183')
    for(let i=0;i<24;i++)rect(x+rnd(24),y+rnd(29),3+rnd(4),2,['#125979','#1b7191','#1f7895'][rnd(3)])
-   for(let [d,a,r] of [[-15,0,0],[1,30,1],[15,30,2],[-1,0,3]])if(!lake.has(p+d)){
+   for(let [d,a,r] of [[-size,0,0],[1,30,1],[size,30,2],[-1,0,3]])if(!lake.has(p+d)){
    c.save();c.translate(x+15,y+15);c.rotate(r*Math.PI/2)
    for(let j=-15;j<15;j+=3){
    let h=rnd(4)
@@ -66,14 +77,26 @@ function paintGround({lake,index}){
    if(i===1){rect(a-2,b-4,5,3,'#ff95ab');rect(a,b-5,2,3,'#ffecb5')}
    }
   }
+  }
   function pine(x,y){
    sprite('......o/.....oho/....ohhgo/...ohhgggo/..ohhgggddo/...oggdgdo/..ohgggggdo/.ohhggggdddo/ohgggddgddddo/..oddggdddo/.ohggggdgddo/ohgggddgddddo/oodddddddddoo/..ooooooooo',{o:'#0b2929',d:'#103e35',g:rnd(2)?'#1d5940':'#20503a',h:'#3d7644'},x-13,y-14,2)
   }
-  for(let j=0;j<=480;j+=17){pine(rnd(6),j);pine(477+rnd(5),j)}
-  for(let j=0;j<=480;j+=17){pine(j,rnd(6));pine(j,477+rnd(4))}
+  if(kind==='Ghost')for(const p of lake){
+    rect(X(p)-15,Y(p)-15,30,30,'#102331')
+    pine(X(p),Y(p))
+  }
+  if(kind==='Twins')for(const p of lake){
+    rect(X(p)-15,Y(p)-15,30,30,'#2d3846')
+    sprite('......w....../.....www...../....wwssw..../...wswgssw.../..ssggggsgg../..sggggnggg../.sggggnngngg./sggggnnnnnngg',palette,X(p)-13,Y(p)-9,2)
+  }
+  for(let j=0;j<=side;j+=17){pine(rnd(6),j);pine(side-3+rnd(5),j)}
+  for(let j=0;j<=side;j+=17){pine(j,rnd(6));pine(j,side-3+rnd(4))}
   c=ctx
 }
 const treasures={
+ Obsidian:'....oo..../...ogno.../..oglono../.oglloono./ognnooonno/ognooooono/.ogoooono./..ogonno../...ogno.../....oo....',
+ Lantern:'...oooo.../..oy..yo../.oooooooo./.oyyyyyyo./..owyywo../..oywwyo../..oywwyo../..owyywo../.oyyyyyyo./.oooooooo.',
+ Mirror:'..oooooo../.obllllbo./.olwwllbo./.ollllwbo./.olllwwbo./.obllllbo./..oooooo../....oo..../...obbo.../..oooooo..',
  Hourglass:'oooooooooo/oyyyyyyyyo/.ow....wo./.oyyyyyyo./..oyyyyo../...oyyo.../...owwo.../..ow..wo../.ow.yy.wo./.oyyyyyyo./oyyyyyyyyo/oooooooooo',
  Lightning:'.....ooooo/....oyyyo./...oyyyo../..oyyyo.../.oyyyyyyyo/oyyyyyyyo./ooooyyyo../...oyyo.../..oyyo..../.oyyo...../.oyo....../.oo.......',
  Crystal:'....oo..../...owpo.../..owppvo../.owpppvvo./owppppvvvo/owppppvvvo/.oppppvvo./.oppppvvo./..oppvvo../...opvo.../....oo....'
@@ -86,10 +109,35 @@ for(const name of Object.keys(treasures))icon('#'+name+' canvas',()=>treasure(na
 function draw(s,t,hover){
  const {home,lake,neighbors}=s
  c.drawImage(ground,0,0)
+ if(s.kind==='Lava'){
+   for(const p of lake){
+     const x=X(p),y=Y(p)
+     rect(x-15,y-15,30,30,'#b12e21')
+     for(let i=0;i<6;i++){
+       rect(x-15,y-15+i*5,30,4,'#ec5122')
+       rect(x-10+5*Math.sin(t/420+p+i*8),y-14+i*5,11,2,'#ffbd43')
+     }
+   }
+   for(const p of s.flood)if(!lake.has(p)){
+     rect(X(p)-14,Y(p)-14,29,29,'#672d26')
+     for(let i=-10;i<=10;i+=5)rect(X(p)+i,Y(p)-9,2,18,'#ff8b35')
+   }
+   for(const p of s.bridges)for(let i=-1;i<=1;i++){
+     rect(X(p)-15,Y(p)+i*9-4,30,9,'#353546')
+     rect(X(p)-14,Y(p)+i*9-4,28,7,'#a2a1a3')
+   }
+ }
+ if(s.kind==='Ghost'&&!s.light){
+   for(let i=0;i<24;i++)rect(20+(i*173+t/75)%360,25+i*18,82,12,'#b4e0eb22')
+   for(const p of s.footprints){
+     rect(X(p)-6,Y(p)-5,4,6,'#afffdf')
+     rect(X(p)+2,Y(p),4,6,'#afffdf')
+   }
+ }
  for(const p of s.walls){
  const x=X(p),y=Y(p)
  rect(x-14,y-14,29,29,'#1283a6aa')
- for(let d of [1,15])if(s.walls.has(p+d)&&neighbors(p).includes(p+d)){
+ for(let d of [1,s.size])if(s.walls.has(p+d)&&neighbors(p).includes(p+d)){
  for(let [w,col] of [[14,'#0b5ca9'],[8,'#00cedd'],[4,'#acffff']])
  rect(x-w/2,y-w/2,d===1?30+w:w,d===15?30+w:w,col)
  }
@@ -111,7 +159,7 @@ function draw(s,t,hover){
    star(x,y,'white')
  }
  for(const [p,name] of s.pickups)treasure(name,X(p),Y(p)+Math.round(Math.sin(t/250)*2))
- for(let p of lake)rect(X(p)-9+Math.round(4*Math.sin(t/900+p)),Y(p)+10,6,1,'#67d8df')
+ if(!['Twins','Lava','Ghost'].includes(s.kind))for(let p of lake)rect(X(p)-9+Math.round(4*Math.sin(t/900+p)),Y(p)+10,6,1,'#67d8df')
  if(hover!=null&&!lake.has(hover))rect(X(hover)-14,Y(hover)-14,29,29,'#fff7bd44')
  function unit(p,fn,color){
  let x=X(p),y=Y(p)
@@ -121,8 +169,22 @@ function draw(s,t,hover){
  rect(x-18,y+9,36,6,'#0b2737aa')
  fn(x,y)
  }
+ for(const [p,form] of s.towers){
+   const x=X(p),y=Y(p),lit=s.lit.has(form)
+   sprite('osoosooso/ogggggggo/.ossssgo./.osaaago./.osaaago./.ossssgo./.ossssgo./osssssggo/ooooooooo',{...palette,a:lit?'#83ffc5':dragonColors[form].r},x-14,y-14,3)
+   star(x,y-17,lit?'#afffcd':dragonColors[form].a)
+ }
+ if(s.echo!=null&&s.echo!==s.hero){
+   c.globalAlpha=.55
+   unit(s.echo,knight,'#d0edff')
+   c.globalAlpha=1
+ }
  unit(home,castle,'#ffcb54')
- unit(s.dragon,(x,y)=>dragon(x,y+Math.round(Math.sin(t/300)*2),s.freeze?'Ice':s.kind),dragonColors[s.kind]?.a||'#ff7856')
+ if(!hiddenGhost(s))unit(s.dragon,(x,y)=>{
+   dragon(x,y+Math.round(Math.sin(t/300)*2),s.freeze?'Ice':s.form)
+   if(s.kind==='King')sprite('y..y..y/yy.y.yy/yyyyyyy/yrybypy',palette,x+2,y-27,2)
+ },dragonColors[s.form]?.a||'#ff7856')
+ if(s.twin!=null)unit(s.twin,(x,y)=>dragon(x,y,'Shadow'),'#c78bef')
  unit(s.hero,knight,'#4eeaff')
  const x=X(s.hero),y=Y(s.hero)-30+Math.round(Math.sin(t/250)*2)
  if(y>8)for(let i=0;i<4;i++)rect(x-7+i*2,y+i*2,14-i*4,2,'#fff1a1')

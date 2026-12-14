@@ -30,7 +30,7 @@ function campaign(){
    button.setAttribute('aria-current',String(i===state.index))
    button.title=locked?'Win '+levels[i-1].name+' to unlock':bests[i]?'Best: '+bests[i]+' moves':'Play '+name
    button.innerHTML='<b>'+(locked?'&#128274;':i+1)+'</b>'+name+'<span>'+(locked?'LOCKED':rating(i,bests[i]))+'</span>'
-   button.onclick=()=>{if(i!==state.index)startLevel(i)}
+   button.onclick=()=>{if(i!==state.index){startLevel(i);map.scrollIntoView({block:'nearest'})}}
    $('route').append(button)
  })
  $('total').textContent=total+' / '+levels.length*3+' ★'
@@ -39,6 +39,10 @@ function campaign(){
  $('targets').textContent='3★ ≤ '+targets[i][0]+' moves   ·   2★ ≤ '+targets[i][1]
 }
 const abilities={
+ Lava:'Lava rises and falls every 5 steps. Orange crossings flood and erase walls. Stone bridges stay open.',
+ Ghost:'The dragon vanishes for 3 of every 8 turns. Follow the glowing footprints.',
+ Twins:'Both dragons move each turn. Trap one, then corner the other before either reaches the castle.',
+ King:'Fire burns walls, ice freezes tiles and shadow can teleport. Step on each colored tower to disable its matching power.',
  Fire:'Burns the nearest exposed wall every 10 turns. Crystal walls resist fire.',
  Ice:'Freezes nearby tiles for 2 moves every 6 turns. Crystal walls resist ice.',
  Shadow:'Teleports once when blocked or on turn 10. Crystal walls repel landings nearby.'
@@ -53,13 +57,27 @@ function effects(){
  if(!s.freeze&&!s.haste&&!s.outcome&&(s.moves-s.turns)%2){
    lines.push(s.pickups.has(s.items[0])?'Collect the hourglass to sync steps':'Collect lightning to sync steps')
  }
- if(s.shield)lines.push('Crystal ×'+s.shield)
+ if(s.shield)lines.push((s.kind==='Lava'?'Obsidian':'Crystal')+' ×'+s.shield)
+ if(s.kind==='Lava')lines.push((s.high?'Lava falls in ':'Lava rises in ')+(5-s.moves%5))
+ if(s.kind==='Ghost')lines.push(s.light?'Lantern ×'+s.light:hiddenGhost(s)?'Visible in '+(8-s.turns%8):'Vanishes in '+(5-s.turns%8))
+ if(s.kind==='Twins'){
+   const count=[s.dragon,s.twin].filter(d=>trapped(s,d)).length
+   lines.push(count+' / 2 trapped')
+   if(s.mirror)lines.push('Mirror ×'+s.mirror)
+ }
+ if(s.kind==='King'){
+   lines.push(s.form+(s.lit.has(s.form)?' disabled':' active'),s.lit.size+' / 3 towers')
+   const next=['Ice','Shadow','Fire'][Math.floor(Math.max(0,s.turns-1)/10)%3]
+   lines.push(next+' in '+(11-((s.turns-1)%10+1)))
+ }
  if(s.thaw)lines.push('Thaw in '+s.thaw)
  if(s.kind==='Fire')lines.push('Fire in '+(10-s.turns%10))
  if(s.kind==='Ice')lines.push('Ice in '+(6-s.turns%6))
  if(s.kind==='Shadow')lines.push(s.blink?'Jump in ≤ '+Math.max(1,10-s.turns):'Jump spent')
  $('effects').textContent=lines.join(' · ')
- for(const [i,name] of Object.keys(treasures).entries()){
+ for(const name of Object.keys(treasures)){
+   const i=s.names.indexOf(name)
+   $(name).hidden=i<0
    $(name).classList.toggle('spent',!s.pickups.has(s.items[i]))
  }
 }
@@ -106,7 +124,8 @@ function startLevel(index){
  $('level').textContent=state.name
  document.body.classList.toggle('advanced',!!state.kind)
  $('challenge').hidden=$('loot').hidden=!state.kind
- $('enemy').textContent=state.kind?state.kind+' Dragon':''
+ $('goal').textContent=state.kind==='Twins'?'Trap both dragons':'Trap the dragon'
+ $('enemy').textContent=({King:'Dragon King',Twins:'Twin Dragons'})[state.kind]||state.kind+' Dragon'
  $('ability').textContent=abilities[state.kind]||''
  $('help').textContent=state.kind?'Use arrows, WASD or click to move. Step on items to activate them. Restart to shuffle their locations.':'Move with the keys or click a tile. The dragon takes one step for each of yours.'
  icon('#trap canvas',()=>{
@@ -127,9 +146,9 @@ function move(p){
  if(!state.outcome)note(320+state.moves%4*40)
  update();return true
 }
-const keys={arrowleft:-1,a:-1,arrowright:1,d:1,arrowup:-15,w:-15,arrowdown:15,s:15}
+function directions(n){return {arrowleft:-1,a:-1,arrowright:1,d:1,arrowup:-n,w:-n,arrowdown:n,s:n}}
 window.onkeydown=e=>{
- const key=e.key.toLowerCase()
+ const key=e.key.toLowerCase(),keys=directions(state.size)
  if(e.metaKey||e.ctrlKey||e.altKey)return
  if(key==='r')return restart()
  if(!Object.hasOwn(keys,key))return
@@ -144,8 +163,8 @@ window.onkeydown=e=>{
 window.onkeyup=e=>{if(e.key.toLowerCase()===held)stop()}
 window.onblur=stop
 function tile(e){
- const b=map.getBoundingClientRect(),a=Math.floor((e.clientX-b.left)*16/b.width-.5),d=Math.floor((e.clientY-b.top)*16/b.height-.5)
- return Math.min(a,d)>=0&&Math.max(a,d)<15?a+d*15:null
+ const n=state.size,b=map.getBoundingClientRect(),a=Math.floor((e.clientX-b.left)*(n+1)/b.width-.5),d=Math.floor((e.clientY-b.top)*(n+1)/b.height-.5)
+ return Math.min(a,d)>=0&&Math.max(a,d)<n?a+d*n:null
 }
 map.onpointermove=e=>hover=tile(e)
 map.onpointerleave=()=>hover=null
@@ -155,8 +174,8 @@ map.onclick=e=>{
  const target=tile(e)
  if(target===null||lake.has(target)||(!state.haste&&state.ice.has(target)))return
  function walk(){
- if(target===state.dragon||(!state.haste&&state.ice.has(target)))return
- const q=routes(target,new Set([home,state.dragon,...(state.haste?[]:state.ice)])).get(state.hero)
+ if(lake.has(target)||target===state.twin||target===state.dragon||(!state.haste&&state.ice.has(target)))return
+ const q=routes(target,new Set([home,state.dragon,state.twin,...(state.haste?[]:state.ice)])).get(state.hero)
  if(q!=null&&move(q)&&!state.outcome&&q!==target)timer=setTimeout(walk,160)
  }
  if(target!==home&&target!==state.dragon)walk()

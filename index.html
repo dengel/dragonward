@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dragonward II</title>
+<title>Dragonward III</title>
 <link rel="stylesheet" href="style.css">
 <main>
 <header>
-<canvas id="crest" width="22" height="24"></canvas><h1>Dragonward <em>II</em></h1>
+<canvas id="crest" width="22" height="24"></canvas><h1>Dragonward <em>III</em></h1>
 <button id="sound" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="M16 9l6 6m0-6l-6 6"/></svg></button>
 <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Restart</button>
 </header>
@@ -35,10 +35,13 @@
 <div id="effects" aria-live="polite"></div>
 </div>
 <div class="task" id="block"><canvas width="32" height="32"></canvas><div>Block the path<small>Seal every route to the castle.</small></div></div>
-<div class="task" id="trap"><canvas width="32" height="32"></canvas><div>Trap the dragon<small>Leave it nowhere to move.</small></div></div>
+<div class="task" id="trap"><canvas width="32" height="32"></canvas><div><span id="goal">Trap the dragon</span><small>Block every escape tile.</small></div></div>
 <hr>
 <div id="loot" hidden>
 <h2>Power-ups</h2>
+<div id="Obsidian"><canvas width="24" height="24"></canvas><span>Obsidian protects 6 wall tiles from lava.</span></div>
+<div id="Lantern"><canvas width="24" height="24"></canvas><span>The lantern reveals the woods for 10 moves.</span></div>
+<div id="Mirror"><canvas width="24" height="24"></canvas><span>The Mirror Knight copies your next 5 steps across the center line.</span></div>
 <div id="Hourglass"><canvas width="24" height="24"></canvas><span>Freeze the dragon for 3 turns.</span></div>
 <div id="Lightning"><canvas width="24" height="24"></canvas><span>Take 3 swift steps, breaking ice.</span></div>
 <div id="Crystal"><canvas width="24" height="24"></canvas><span>Reinforce 6 wall tiles.</span></div>

@@ -14,10 +14,15 @@
 </header>
 <section>
 <div class="field">
-<div class="touchOnly score"><b id="stage"></b><span id="stars"></span><span id="steps"></span></div>
+<div class="touchOnly score"><b id="stage"></b><span id="stars"></span><span id="steps"></span>
+<button id="showPad" aria-controls="pad" aria-expanded="true" aria-label="Hide D-pad" title="Hide D-pad"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></button>
+<button id="expand" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="open" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="shrink" d="M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6"/></svg></button>
+</div>
+<div class="arena">
 <div class="frame">
 <canvas id="map" width="480" height="480" aria-label="Game board. Use arrows or WASD to move the knight."></canvas>
 <div id="end" hidden><article><h2 aria-live="polite" id="result"></h2><p id="reason"></p><button id="again">Play again</button></article></div>
+</div>
 </div>
 <div id="controls" class="touchOnly">
 <div id="readout" role="status"></div>
@@ -85,6 +90,7 @@
 <div id="instructions" hidden>
 <p>Seal the way to the castle, then trap every dragon. Your steps leave walls only you can cross.</p>
 <p><b>Swipe</b> anywhere on the board for one step. Tap a direction or hold it to keep moving.</p>
+<p>Use the cross button to hide or show the D-pad. Tap the corners icon to enter or leave fullscreen. Turn your phone sideways to put the controls beside the board.</p>
 <p><b>Tap a tile</b> to preview a path. Tap it again or press Go. Tap anywhere to stop.</p>
 <p><b>Draw</b> lets you trace a path from your knight. Drag back to undo a step. Release to walk, or slide off the board to cancel.</p>
 </div>

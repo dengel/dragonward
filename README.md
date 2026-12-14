@@ -22,6 +22,8 @@ On desktop, use **WASD** or the **arrow keys** to step, or **click** a tile to w
 
 Tap the board to stop mid-walk. If something blocks your route, the knight stops and waits for your next move.
 
+Tap the **cross** beside the move count to hide or restore the D-pad. The **corners** button hides the header and menus and requests fullscreen where supported. Turn your phone sideways to give the board the full screen height and play with the controls beside it.
+
 Open the screen icon beside the sound button to switch between **Automatic**, **Touch**, and **Desktop**, or put the D-pad on your preferred side. Switching controls keeps the current game intact.
 
 ## 🗺️ The royal field guide

@@ -211,10 +211,48 @@ function touchControls(){
  $('closeSheet').onclick=close
  sheet.oncancel=e=>{e.preventDefault();close()}
  sheet.onclick=e=>{if(e.target===sheet)close()}
+ function label(button,text){
+   button.title=text
+   button.setAttribute('aria-label',text)
+ }
+ function showPad(show){
+   $('pad').hidden=!show
+   $('showPad').setAttribute('aria-expanded',String(show))
+   label($('showPad'),show?'Hide D-pad':'Show D-pad')
+   $('hands').classList.toggle('collapsed',!show)
+ }
+ $('showPad').onclick=()=>{
+   showPad($('pad').hidden)
+   savePrefs()
+ }
+ // Keep the compact layout even if native fullscreen is unavailable.
+ function focusBoard(on){
+   document.body.classList.toggle('boardOnly',on)
+   $('expand').setAttribute('aria-pressed',String(on))
+   label($('expand'),on?'Exit fullscreen':'Enter fullscreen')
+ }
+ function exitBoard(){
+   focusBoard(false)
+   if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})
+ }
+ $('expand').onclick=async()=>{
+   if(document.body.classList.contains('boardOnly'))return exitBoard()
+   focusBoard(true)
+   if(document.fullscreenEnabled){
+     try{await document.documentElement.requestFullscreen()}catch{/* use compact layout */}
+   }
+ }
+ document.addEventListener('fullscreenchange',()=>{
+   if(!document.fullscreenElement)focusBoard(false)
+ })
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&document.body.classList.contains('boardOnly'))exitBoard()
+ })
  function apply(){
    const next=mode.value==='touch'||(mode.value==='auto'&&auto.matches)
    if(next!==active){
      if(state)stop()
+     if(!next)exitBoard()
      active=next
      hover=null
      document.body.classList.toggle('touch',active)
@@ -227,9 +265,13 @@ function touchControls(){
    const prefs=JSON.parse(localStorage.getItem('dragonward-controls'))
    if(['auto','desktop','touch'].includes(prefs?.mode))mode.value=prefs.mode
    if(prefs?.hand==='left')hand.value='left'
+   showPad(prefs?.pad!==false)
  }catch{}
+ function savePrefs(){
+   try{localStorage.setItem('dragonward-controls',JSON.stringify({mode:mode.value,hand:hand.value,pad:!$('pad').hidden}))}catch{}
+ }
  mode.onchange=hand.onchange=()=>{
-   try{localStorage.setItem('dragonward-controls',JSON.stringify({mode:mode.value,hand:hand.value}))}catch{}
+   savePrefs()
    apply()
  }
  auto.addEventListener('change',()=>{if(mode.value==='auto'){close();apply()}})

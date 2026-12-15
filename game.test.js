@@ -5,14 +5,14 @@ const {create,step,levels}=require('./game')
 const {neighbors,home}=levels[0]
 function play(sequence,index=0){
   const s=create(index)
-  const {neighbors,lake}=s
+  const {neighbors,obstacles}=s
   for(const key of sequence){
     const old=s.dragon
     assert.ok(step(s,s.hero+({w:-15,a:-1,s:15,d:1})[key]))
     assert.ok(neighbors(old).includes(s.dragon)||s.outcome==='won')
     assert.ok(s.walls.has(s.hero))
     assert.ok(!s.walls.has(s.dragon))
-    assert.ok(!lake.has(s.dragon))
+    assert.ok(!obstacles.has(s.dragon))
   }
   return s
 }
@@ -33,7 +33,7 @@ test('revisiting spell tiles lets the dragon reach an unguarded castle',()=>{
   assert.equal(s.dragon,home)
   assert.equal(s.moves,24)
 })
-test('edges, lake and invalid moves',()=>{
+test('edges, obstacles and invalid moves',()=>{
   const s=create()
   assert.equal(step(s,s.hero+2),false)
   assert.equal(s.moves,0)
@@ -41,7 +41,7 @@ test('edges, lake and invalid moves',()=>{
   assert.ok(!neighbors(108).includes(109))
 })
 for(const [index,solution] of [
-  [1,'sddddddddddwwwwwwwwwwwwwwaaaaddddssssssadsaaasdsds'],
+  [1,'dddddddddddsddwwaawdadawassa'],
   [2,'wwwdwawwwwwwddaawwwsd']
 ]){
   test(levels[index].name+' can be won and lost',()=>{
@@ -62,7 +62,7 @@ const {stars,record,unlocked,targets}=require('./game')
 function follow(s,sequence){
   for(const k of sequence){
     assert.ok(step(s,s.hero+({w:-15,a:-1,s:15,d:1})[k]))
-    assert.ok(!s.walls.has(s.dragon)&&!s.lake.has(s.dragon))
+    assert.ok(!s.walls.has(s.dragon)&&!s.obstacles.has(s.dragon))
   }
   return s
 }
@@ -82,9 +82,9 @@ test('campaign unlocks, best scores and three-star challenge routes',()=>{
   assert.ok(!unlocked(3,bests))
   record(bests,follow(create(2),'wwwdwawwwwwwddaawwwsd'))
   const solutions=[
-    'dddddddddddsddwwaaaaaasaaawdwd',
-    'wddddddsddddwsdddwwaadwdswwwwwswaasddassssdswaaasdww',
-    'dddddddddddwwwsddwwaassaasa'
+    'dddddddddddsddwwaaaaaasaadawwwds',
+    'wdddddddddddsddwwaaaasddwawawswasas',
+    'dddddddddddwwwsddwwaawsasassd'
   ]
   for(const [n,seq] of solutions.entries()){
     const i=n+3
@@ -145,10 +145,10 @@ test('ice prevents movement for two steps and lightning can break it',()=>{
   assert.ok(!s.ice.has(s.hero))
 })
 
-test('shadow jumps exactly once and never lands on a wall or lake',()=>{
+test('shadow jumps exactly once and never lands on a wall or obstacle',()=>{
   const s=originalLayout(5)
   let jumps=0
-  for(const key of 'dddddddddddwwwsddwwaassaasa'){
+  for(const key of 'dddddddddddwwwsddwwaawsasassd'){
     follow(s,key)
     if(s.event==='Teleported')jumps++
   }
@@ -178,9 +178,9 @@ test('each challenge shuffles three distinct reachable pickups',()=>{
 
 test('sample shuffled boards can be won without relying on the old pickups',()=>{
   const routes=[
-    'dddddddddddsddwwaaaasaaawaaaaawaadawd',
-    'ddddddddddwsdddwwaaddwwadsaaa',
-    'ddddddddddwwwwdddssaaawwasssa'
+    'dddddddddddsddwwaaawsswa',
+    'ddddddddddwdsddwwaaaaaaaaddsd',
+    'ddddddddddwwwwdddssaaadwwdwwwaaasdsd'
   ]
   for(const [i,seq] of routes.entries()){
     let seed=22,wins=0
@@ -201,7 +201,7 @@ function march(s,seq){
   for(const k of seq){
     assert.ok(step(s,s.hero+({w:-s.size,s:s.size,a:-1,d:1})[k]),s.name+' move '+(s.moves+1))
     for(const d of [s.dragon,s.twin].filter(p=>p!=null)){
-      assert.ok(!s.lake.has(d)&&!s.walls.has(d))
+      assert.ok(!s.obstacles.has(d)&&!s.walls.has(d))
     }
     assert.notEqual(s.dragon,s.twin)
   }
@@ -210,10 +210,10 @@ function march(s,seq){
 test('Nightfall unlocks four more three-star routes for a total of 30 stars',()=>{
   const bests=[39,50,21,30,52,27]
   const wins=[
-    'dddddddddddsddwwaaaaddwwawasssa',
-    'dddddddddddsddwwaaaaaaaaaawsasaawwd',
-    'sassddwwaaaaddadddddaadwddddsdsaaadsdaaaaw',
-    'ddddwwdddddddddddddwwsssssddwwaaasdwwdwawaddds'
+    'dddddddddddsddwwaaaadddwwd',
+    'dddddddddddsddwwaaasaaaaaaawdaddwddds',
+    'sassddwwaaaaadddddddddwddssaaaas',
+    'ddddwwdddddddddddddwwsssssddwwaaawdddawwd'
   ]
   for(const [n,seq] of wins.entries()){
     const i=n+6
@@ -232,11 +232,11 @@ test('lava consumes ordinary walls, preserves obsidian and leaves permanent brid
   assert.ok(s.reinforced.has(197))
   s.walls.add(97);s.walls.add(142);s.reinforced.add(142)
   march(s,'adad')
-  assert.ok(s.lake.has(97)&&!s.walls.has(97)&&s.walls.has(142))
-  assert.ok(s.bridges.every(p=>!s.lake.has(p)))
-  assert.ok(!create(6).lake.has(97))
+  assert.ok(s.obstacles.has(97)&&!s.walls.has(97)&&s.walls.has(142))
+  assert.ok(s.bridges.every(p=>!s.obstacles.has(p)))
+  assert.ok(!create(6).obstacles.has(97))
   march(s,'adada')
-  assert.ok(!s.lake.has(97)&&!s.lake.has(142))
+  assert.ok(!s.obstacles.has(97)&&!s.obstacles.has(142))
 })
 test('ghost leaves tracks, vanishes for three turns and is revealed by lantern',()=>{
   const s=create(7)
@@ -304,8 +304,48 @@ test('new pickups avoid hazards and towers, and a fresh board resets all powers'
       const s=create(i,()=>k/100)
       assert.equal(s.pickups.size,1)
       const [p]=s.items
-      assert.ok(!s.lake.has(p)&&!s.towers.has(p))
+      assert.ok(!s.obstacles.has(p)&&!s.towers.has(p))
       assert.ok(![s.dragon,s.hero,s.twin,s.home,...s.flood,...s.bridges].includes(p))
     }
   }
+})
+
+test('Emerald Lake keeps its original shoreline and starting positions',()=>{
+  const s=create(0)
+  assert.deepEqual([s.size,s.hero,s.dragon,s.home],[15,196,16,208])
+  assert.deepEqual([...s.obstacles],[81,82,83,95,96,97,98,99,109,110,111,112,113,114,115,125,126,127,128,129,130,141,142,143])
+  assert.deepEqual(s.tiles.lake,s.obstacles)
+})
+
+test('every terrain map has connected paths, safe starts and distinct terrain tiles',()=>{
+  for(let i=1;i<levels.length;i++){
+    const s=create(i)
+    const natural=Object.entries(s.tiles).filter(([type,tiles])=>type!=='bridge'&&tiles.size)
+    assert.equal(natural.length,i===9?3:2,s.name)
+    const seen=new Set()
+    for(const [type,tiles] of Object.entries(s.tiles))for(const p of tiles){
+      assert.ok(p>=0&&p<s.size*s.size&&!seen.has(p),s.name+' tile '+p)
+      seen.add(p)
+      assert.equal(s.obstacles.has(p),type!=='bridge')
+    }
+    const fromKnight=s.routes(s.hero,new Set())
+    const fromDragon=s.routes(s.dragon,new Set())
+    assert.equal(fromKnight.size+s.obstacles.size,s.size*s.size)
+    for(const p of [s.hero,s.dragon,s.home,...s.towers.keys(),...s.flood]){
+      assert.ok(!seen.has(p),s.name+' start or feature '+p)
+    }
+    for(const p of s.bridges){
+      assert.ok(fromKnight.has(p)&&fromDragon.has(p))
+      assert.ok(!s.routes(s.hero,new Set([p])).has(p))
+    }
+  }
+})
+
+test('the knight can seal River Keep by warding the bridge crossings',()=>{
+  const s=create(2)
+  assert.ok(s.routes(s.home,s.walls).has(s.dragon))
+  assert.ok(!s.routes(s.home,new Set(s.bridges)).has(s.dragon))
+  march(s,'wwwdwawwwwwwdd')
+  assert.ok(s.blocked)
+  assert.ok(s.bridges.some(p=>s.walls.has(p)))
 })

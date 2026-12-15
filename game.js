@@ -1,69 +1,79 @@
 const N=15
 const levels=[
-  board('Emerald Lake',196,16,208,[
+  board('Emerald Lake',196,16,208,{lake:[
     [5,6,8],[6,5,9],[7,4,10],[8,5,10],[9,6,8]
-  ]),
-  board('Twin Lakes',196,18,208,[
-    [1,6,8],[2,5,9],[3,5,10],[4,4,9],[5,5,9],[6,6,8],
-    [9,6,8],[10,5,9],[11,4,9],[12,5,10],[13,6,8]
-  ]),
-  board('River Keep',202,16,117,[
-    [0,4,5],[1,4,5],[2,3,5],[3,4,5],[4,4,5],
-    [6,4,5],[7,4,6],[8,4,5],[9,3,5],[10,4,5],
-    [12,4,5],[13,4,6],[14,4,5],
-    [0,9,10],[1,9,11],[2,9,10],
-    [4,9,10],[5,8,10],[6,9,10],[7,9,11],[8,9,10],
-    [11,9,10],[12,8,10],[13,9,10],[14,9,10]
-  ]),
-  board('Ember Pass',196,16,208,[
-    [2,6,8],[3,5,8],[4,5,7],[5,6,7],[6,6,7],
-    [8,8,9],[9,7,10],[10,7,10],[11,8,9],
-    [8,2,3],[9,2,4],[10,3,4]
-  ],'Fire'),
-  board('Frostmere',196,18,193,[
-    [2,8,10],[3,7,11],[4,8,10],[5,9,10],
-    [5,2,4],[6,1,5],[7,2,5],[8,3,4],
-    [8,9,12],[9,8,11],[10,9,10],[11,9,10],[12,9,10]
-  ],'Ice'),
-  board('Nightfall',196,32,163,[
-    [1,6,7],[2,5,8],[3,6,7],
-    [5,3,4],[6,2,4],[7,3,4],[8,3,4],[9,2,4],
-    [5,10,12],[6,9,11],[7,10,11],
-    [9,7,8],[10,6,9],[11,7,8],[12,7,8]
-  ],'Shadow'),
-  board('The Molten Crossing',196,16,208,[
-    [0,7,7],[1,6,7],[2,7,7],[4,7,8],[5,7,7],
-    [7,7,7],[8,6,7],[10,7,7],[11,7,8],[12,7,7],[14,7,7]
-  ],'Lava',{bridges:[52,202],flood:[97,142],loot:['Obsidian']}),
-  board('The Whispering Woods',196,18,208,[
-    [1,8,10],[2,9,10],[3,4,5],[4,3,5],[5,3,4],
-    [5,9,11],[6,10,11],[7,6,7],[8,5,7],[9,6,7],
-    [10,2,3],[10,10,12],[11,10,11]
-  ],'Ghost',{loot:['Lantern']}),
-  board('The Twin Peaks',172,16,202,[
-    [3,4,5],[3,9,10],[4,3,5],[4,9,11],[5,4,5],[5,9,10],
-    [7,6,8],[8,5,9],[9,6,8],[10,2,3],[10,11,12]
-  ],'Twins',{twin:28,loot:['Mirror']}),
-  board("The Dragon King's Last Stand",400,22,418,[
-    [2,8,10],[3,7,11],[4,8,10],[5,8,9],
-    [6,3,4],[7,2,5],[8,3,5],[9,4,5],
-    [6,15,17],[7,14,18],[8,15,17],
-    [9,9,11],[10,8,12],[11,9,11],
-    [12,14,16],[13,13,16],[14,14,15],
-    [13,4,7],[14,3,8],[15,5,7]
-  ],'King',{size:21,towers:[[362,'Fire'],[370,'Ice'],[333,'Shadow']],loot:['Crystal']})
+  ]}),
+  board('Twin Lakes',196,18,208,{
+    lake:[[2,6,8],[3,5,9],[4,5,9],[5,6,8],
+          [9,6,8],[10,5,9],[11,5,9],[12,6,8]],
+    forest:[[5,1,2],[6,1,3],[7,2,2]]
+  }),
+  board('River Keep',202,16,117,{
+    river:[[0,4,4],[1,4,4],[2,3,4],[3,3,3],[4,3,4],
+           [6,4,4],[7,4,5],[8,5,5],[9,4,5],[10,4,4],
+           [12,4,4],[13,4,5],[14,5,5],
+           [0,9,9],[1,9,10],[2,9,10],
+           [4,9,10],[5,9,9],[6,9,9],[7,9,10],[8,9,10],
+           [11,9,10],[12,9,9],[13,9,9],[14,9,9]],
+    bridge:[[5,4,4],[11,4,4],[3,9,10],[9,9,10],[10,9,10]],
+    forest:[[2,12,13],[3,12,13],[4,13,13]]
+  }),
+  board('Ember Pass',196,16,208,{
+    mountain:[[2,6,7],[3,5,8],[4,5,7],[5,6,7],[6,7,7]],
+    forest:[[8,7,8],[9,7,10],[10,8,10],[11,9,9]]
+  },'Fire'),
+  board('Frostmere',196,18,193,{
+    mountain:[[2,8,10],[3,7,11],[4,8,10],[5,9,10]],
+    lake:[[6,3,4],[7,2,5],[8,2,6],[9,3,6],[10,4,5]]
+  },'Ice'),
+  board('Nightfall',196,32,163,{
+    forest:[[5,3,4],[6,2,4],[7,3,4],[8,3,4],[9,2,4]],
+    river:[[0,9,9],[1,8,9],[2,8,8],[3,7,8],[4,7,7],[5,7,8],[6,8,8],
+           [8,8,8],[9,7,8],[10,7,7],[11,7,8],[12,8,8],[14,8,8]],
+    bridge:[[7,8,8],[13,8,8]]
+  },'Shadow'),
+  board('The Molten Crossing',196,16,208,{
+    lava:[[0,7,7],[1,6,7],[2,7,7],[4,7,8],[5,7,7],
+          [7,7,7],[8,6,7],[10,7,7],[11,7,8],[12,7,7],[14,7,7]],
+    bridge:[[3,7,7],[13,7,7]],
+    mountain:[[5,11,11],[6,10,12],[7,11,13],[8,12,12]]
+  },'Lava',{flood:[97,142],loot:['Obsidian']}),
+  board('The Whispering Woods',196,18,208,{
+    forest:[[2,8,10],[3,7,10],[4,6,8],[5,5,7],[6,4,6],[7,4,5],[8,5,5]],
+    lake:[[8,10,11],[9,9,12],[10,9,11],[11,10,10]]
+  },'Ghost',{loot:['Lantern']}),
+  board('The Twin Peaks',172,16,202,{
+    mountain:[[3,4,5],[3,9,10],[4,3,5],[4,9,11],[5,4,5],[5,9,10]],
+    lake:[[7,6,8],[8,5,9],[9,6,8]]
+  },'Twins',{twin:28,loot:['Mirror']}),
+  board("The Dragon King's Last Stand",400,22,418,{
+    mountain:[[4,15,16],[5,14,17],[6,13,17],[7,14,16],[8,15,16]],
+    forest:[[8,4,5],[9,3,6],[10,3,7],[11,4,7],[12,5,6]],
+    river:[[0,9,9],[1,9,10],[2,9,10],[3,10,10],[4,9,10],
+           [6,9,9],[7,9,10],[8,9,10],[9,10,11],[10,11,11],
+           [12,11,11],[13,10,11],[14,9,10],[15,9,9],[16,9,9],
+           [18,9,10],[19,10,10],[20,10,10]],
+    bridge:[[5,9,9],[11,11,11],[17,9,9]]
+  },'King',{size:21,towers:[[362,'Fire'],[370,'Ice'],[333,'Shadow']],loot:['Crystal']})
 ]
 
+// Each span gives the row, first column and last column (inclusive).
 function board(name,hero,dragon,home,spans,kind,options={}){
   const size=options.size||N
-  const lake=new Set()
-  for(const [y,l,r] of spans)
-    for(let x=l;x<=r;x++)lake.add(y*size+x)
-  return {kind,name,hero,dragon,home,lake,size,...options,...grid(size,lake)}
+  const tiles={lake:new Set(),forest:new Set(),mountain:new Set(),river:new Set(),bridge:new Set(),lava:new Set()}
+  const obstacles=new Set()
+  for(const [type,rows] of Object.entries(spans)){
+    for(const [y,l,r] of rows)for(let x=l;x<=r;x++){
+      const p=y*size+x
+      tiles[type].add(p)
+      if(type!=='bridge')obstacles.add(p)
+    }
+  }
+  return {kind,name,hero,dragon,home,tiles,bridges:[...tiles.bridge],obstacles,size,...options,...grid(size,obstacles)}
 }
-function grid(size,lake){
+function grid(size,obstacles){
   function neighbors(p){
-    return [p+1,p+size,p-1,p-size].filter(q=>q>=0&&q<size*size&&Math.abs(q%size-p%size)<=1&&!lake.has(q))
+    return [p+1,p+size,p-1,p-size].filter(q=>q>=0&&q<size*size&&Math.abs(q%size-p%size)<=1&&!obstacles.has(q))
   }
   function routes(start,blocked){
     const prev=new Map([[start,null]]),queue=[start]
@@ -90,8 +100,8 @@ function placeItems(level,names,random){
 }
 function create(index=0,random=Math.random){
   const base=levels[index]
-  const lake=new Set(base.lake)
-  const level={bridges:[],flood:[],...base,lake,...grid(base.size,lake),towers:new Map(base.towers)}
+  const obstacles=new Set(base.obstacles)
+  const level={flood:[],...base,obstacles,...grid(base.size,obstacles),towers:new Map(base.towers)}
   const names=level.loot||(level.kind?pickupNames:[])
   const items=placeItems(level,names,random)
   const pickups=new Map(items.map((p,i)=>[p,names[i]]))
@@ -136,9 +146,9 @@ function terrain(s){
   for(const p of s.flood){
     // An occupied stepping stone stays safe until its occupant leaves.
     if(s.high&&p!==s.hero&&p!==s.dragon){
-      s.lake.add(p)
+      s.obstacles.add(p)
       if(!s.reinforced.has(p))s.walls.delete(p)
-    }else s.lake.delete(p)
+    }else s.obstacles.delete(p)
   }
 }
 function dragonTurn(s,paths){
@@ -206,7 +216,7 @@ function step(s,q){
   s.echo=null
   if(s.mirror){
     const echo=q+s.size-1-2*(q%s.size)
-    if(!s.lake.has(echo)&&![home,s.dragon,s.twin].includes(echo)){
+    if(!s.obstacles.has(echo)&&![home,s.dragon,s.twin].includes(echo)){
       s.echo=echo
       s.walls.add(echo)
     }
@@ -222,7 +232,7 @@ function step(s,q){
   if(s.haste)s.haste--
   else if(s.freeze)s.freeze--
   else paths=dragonTurn(s,paths)
-  if(s.high&&s.flood.some(p=>!s.lake.has(p)&&p!==s.hero&&p!==s.dragon)){
+  if(s.high&&s.flood.some(p=>!s.obstacles.has(p)&&p!==s.hero&&p!==s.dragon)){
     terrain(s)
     paths=s.routes(home,s.walls)
   }

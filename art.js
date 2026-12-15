@@ -32,7 +32,7 @@ icon('#spell',()=>{star(10,13,'#57f9fa');star(17,6,'#eaffff');star(17,19,'#28b4d
 let width=15
 const X=p=>30+p%width*30,Y=p=>30+Math.floor(p/width)*30
 const ground=document.createElement('canvas')
-function paintGround({lake,index,size,kind}){
+function paintGround({tiles,index,size,kind}){
   width=size
   const side=(size+1)*30
   map.width=map.height=side
@@ -54,12 +54,15 @@ function paintGround({lake,index,size,kind}){
   if(kind==='Ghost')rect(0,0,side,side,'#11254388')
   if(kind==='Lava')rect(0,0,side,side,'#7c201c80')
   if(kind==='King')rect(0,0,side,side,'#27204b60')
-  if(kind!=='Lava'&&kind!=='Ghost'&&kind!=='Twins'){
-  for(let p of lake){
+  const tint={Fire:'#b0502866',Ice:'#9bddff66',Shadow:'#30225588',Twins:'#496e9138'}
+  if(tint[kind])rect(0,0,side,side,tint[kind])
+  const {lake,river,bridge,forest,mountain}=tiles
+  const water=new Set([...lake,...river,...bridge])
+  for(let p of water){
    const x=X(p)-15,y=Y(p)-15
-   rect(x,y,30,30,'#156183')
+   rect(x,y,30,30,river.has(p)||bridge.has(p)?'#197d9b':'#156183')
    for(let i=0;i<24;i++)rect(x+rnd(24),y+rnd(29),3+rnd(4),2,['#125979','#1b7191','#1f7895'][rnd(3)])
-   for(let [d,a,r] of [[-size,0,0],[1,30,1],[size,30,2],[-1,0,3]])if(!lake.has(p+d)){
+   for(let [d,a,r] of [[-size,0,0],[1,30,1],[size,30,2],[-1,0,3]])if(!water.has(p+d)){
    c.save();c.translate(x+15,y+15);c.rotate(r*Math.PI/2)
    for(let j=-15;j<15;j+=3){
    let h=rnd(4)
@@ -77,17 +80,54 @@ function paintGround({lake,index,size,kind}){
    if(i===1){rect(a-2,b-4,5,3,'#ff95ab');rect(a,b-5,2,3,'#ffecb5')}
    }
   }
-  }
   function pine(x,y){
    sprite('......o/.....oho/....ohhgo/...ohhgggo/..ohhgggddo/...oggdgdo/..ohgggggdo/.ohhggggdddo/ohgggddgddddo/..oddggdddo/.ohggggdgddo/ohgggddgddddo/oodddddddddoo/..ooooooooo',{o:'#0b2929',d:'#103e35',g:rnd(2)?'#1d5940':'#20503a',h:'#3d7644'},x-13,y-14,2)
   }
-  if(kind==='Ghost')for(const p of lake){
-    rect(X(p)-15,Y(p)-15,30,30,'#102331')
-    pine(X(p),Y(p))
+  // A dark forest floor and overlapping crowns distinguish solid woods from grass.
+  const foliage={
+    Fire:['#572423','#9d4224','#db6b25','#ffb83c'],
+    Lava:['#421e2e','#813030','#c94a2b','#ed822b'],
+    Ice:['#163f57','#265e71','#68b5c1','#e5f8f7'],
+    Ghost:['#102439','#124653','#247170','#5ca788'],
+    Shadow:['#211d3a','#39315f','#65518a','#a88cc5']
   }
-  if(kind==='Twins')for(const p of lake){
-    rect(X(p)-15,Y(p)-15,30,30,'#2d3846')
-    sprite('......w....../.....www...../....wwssw..../...wswgssw.../..ssggggsgg../..sggggnggg../.sggggnngngg./sggggnnnnnngg',palette,X(p)-13,Y(p)-9,2)
+  for(const p of forest){
+    const x=X(p),y=Y(p)
+    const [o,d,g,h]=foliage[kind]||['#112e2b','#0f4937','#287346','#73ae50']
+    rect(x-15,y-15,30,30,o)
+    const tree='...o.../..oho../..hgg../.ohgdo./.hggdd./..hgd../.hggdd./ohggddo/hggdddd/oddddgo/...t...'
+    for(const [dx,dy] of [[-14,-14],[0,-14],[-7,-7]]){
+      sprite(tree,{o,d,g,h,t:'#bb8951'},x+dx,y+dy,2)
+    }
+  }
+  const volcanic=kind==='Fire'||kind==='Lava'
+  for(const p of mountain){
+    const x=X(p),y=Y(p)
+    const rock=volcanic?
+      {o:'#362131',d:'#552c36',g:'#84423d',h:'#cb6e4c',s:'#f79b4b',w:'#ffe085'}:
+      {o:'#202838',d:'#344356',g:'#526880',h:'#8197ad',s:'#b4d6ec',w:'#fff9df'}
+    rect(x-15,y-15,30,30,rock.o)
+    const peak='.......w......./......wws....../.....wwwss...../.....wwsss...../....wwhwsgs..../...wwhhsggss.../...whhgggdgs.../..shhhggdgggs../..hhghggddggg../.hhgghggdddggg./.hggghggdddgdd./hgggdgggddddggg/gggddggdddodddd/dgdddgddooddddo'
+    c.save()
+    c.translate(x,y)
+    if(rnd(2))c.scale(-1,1)
+    sprite(peak,rock,-15,-14,2)
+    c.restore()
+  }
+  if(kind!=='Lava')for(const p of bridge){
+    const x=X(p)-15,y=Y(p)-15
+    rect(x,y+3,30,25,'#492b2a')
+    for(let i=0;i<5;i++){
+      rect(x+i*6,y+5,5,19,i%2?'#bb7842':'#d99b58')
+      rect(x+i*6,y+5,2,19,'#ecb86c')
+    }
+    for(const dy of [3,23]){
+      rect(x,y+dy,30,3,'#70432e')
+      for(const dx of [1,24]){
+        rect(x+dx,y+dy-2,5,6,'#482831')
+        rect(x+dx+1,y+dy-1,3,3,'#ffce80')
+      }
+    }
   }
   for(let j=0;j<=side;j+=17){pine(rnd(6),j);pine(side-3+rnd(5),j)}
   for(let j=0;j<=side;j+=17){pine(j,rnd(6));pine(j,side-3+rnd(4))}
@@ -107,10 +147,10 @@ function treasure(name,x,y){
 }
 for(const name of Object.keys(treasures))icon('#'+name+' canvas',()=>treasure(name,12,12))
 function draw(s,t,hover){
- const {home,lake,neighbors}=s
+ const {home,tiles,obstacles,neighbors}=s
  c.drawImage(ground,0,0)
  if(s.kind==='Lava'){
-   for(const p of lake){
+   for(const p of [...tiles.lava,...s.flood.filter(p=>obstacles.has(p))]){
      const x=X(p),y=Y(p)
      rect(x-15,y-15,30,30,'#b12e21')
      for(let i=0;i<6;i++){
@@ -118,7 +158,7 @@ function draw(s,t,hover){
        rect(x-10+5*Math.sin(t/420+p+i*8),y-14+i*5,11,2,'#ffbd43')
      }
    }
-   for(const p of s.flood)if(!lake.has(p)){
+   for(const p of s.flood)if(!obstacles.has(p)){
      rect(X(p)-14,Y(p)-14,29,29,'#672d26')
      for(let i=-10;i<=10;i+=5)rect(X(p)+i,Y(p)-9,2,18,'#ff8b35')
    }
@@ -159,8 +199,16 @@ function draw(s,t,hover){
    star(x,y,'white')
  }
  for(const [p,name] of s.pickups)treasure(name,X(p),Y(p)+Math.round(Math.sin(t/250)*2))
- if(!['Twins','Lava','Ghost'].includes(s.kind))for(let p of lake)rect(X(p)-9+Math.round(4*Math.sin(t/900+p)),Y(p)+10,6,1,'#67d8df')
- if(hover!=null&&!lake.has(hover))rect(X(hover)-14,Y(hover)-14,29,29,'#fff7bd44')
+ for(const p of tiles.lake)rect(X(p)-9+Math.round(4*Math.sin(t/900+p)),Y(p)+10,6,1,'#67d8df')
+ for(const p of tiles.river){
+   for(let j=0;j<3;j++){
+     const y=Y(p)-10+Math.floor((t/90+p*11+j*7)%21)
+     const x=X(p)-9+j*7
+     rect(x,y,5,1,'#83e1e7')
+     rect(x+1,y+1,3,1,'#a6fbef')
+   }
+ }
+ if(hover!=null&&!obstacles.has(hover))rect(X(hover)-14,Y(hover)-14,29,29,'#fff7bd44')
  if(touch.active)touch.paint()
  function unit(p,fn,color){
  let x=X(p),y=Y(p)

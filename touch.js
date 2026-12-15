@@ -81,7 +81,7 @@ function touchControls(){
    message=''
    const obstacles=blocked()
    if(p!=null&&p!==state.hero){
-     if(!state.lake.has(p)&&!obstacles.has(p)){
+     if(!state.obstacles.has(p)&&!obstacles.has(p)){
        const route=state.routes(p,obstacles)
        for(let q=route.get(state.hero);q!=null;q=route.get(q))path.push(q)
      }

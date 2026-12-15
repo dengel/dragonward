@@ -32,6 +32,8 @@ Open the screen icon beside the sound button to switch between **Automatic**, **
 
 ## 🗺️ The royal field guide
 
+Forests, mountains, lakes and rivers block both you and the dragons. Wooden bridges are open to everyone until you cast a wall across them. On **River Keep**, one well-placed step on a narrow bridge can close an entire route.
+
 | Level | What to watch for | ★★★ in |
 | --- | --- | ---: |
 | 1 · Emerald Lake | Make the shoreline part of your wall. | 40 moves |

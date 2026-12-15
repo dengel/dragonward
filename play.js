@@ -129,6 +129,16 @@ function startLevel(index){
  $('enemy').textContent=({King:'Dragon King',Twins:'Twin Dragons'})[state.kind]||state.kind+' Dragon'
  $('ability').textContent=abilities[state.kind]||''
  $('help').textContent=state.kind?'Use arrows, WASD or click to move. Step on items to activate them. Restart to shuffle their locations.':'Move with the keys or click a tile. The dragon takes one step for each of yours.'
+ $('terrainHelp').hidden=index===0
+ if(index>0){
+   const labels={lake:'lakes',mountain:'mountains',river:'rivers',forest:'forests',lava:'lava'}
+   const names=Object.keys(labels).filter(key=>state.tiles[key].size).map(key=>labels[key])
+   const landscape=names.slice(0,-1).join(', ')+' and '+names.at(-1)
+   const tip=landscape[0].toUpperCase()+landscape.slice(1)+' block both sides.'+
+     (state.bridges.length?' Cross a bridge to leave a wall on it.':'')
+   $('terrainHelp').textContent=tip
+   $('help').textContent+=' '+tip
+ }
  icon('#trap canvas',()=>{
    c.resetTransform()
    c.clearRect(0,0,32,32)
@@ -172,11 +182,11 @@ map.onpointerleave=()=>hover=null
 map.onclick=e=>{
  if(touch.active)return
  stop()
- const {lake,home,routes}=state
+ const {obstacles,home,routes}=state
  const target=tile(e)
- if(target===null||lake.has(target)||(!state.haste&&state.ice.has(target)))return
+ if(target===null||obstacles.has(target)||(!state.haste&&state.ice.has(target)))return
  function walk(){
- if(lake.has(target)||target===state.twin||target===state.dragon||(!state.haste&&state.ice.has(target)))return
+ if(obstacles.has(target)||target===state.twin||target===state.dragon||(!state.haste&&state.ice.has(target)))return
  const q=routes(target,new Set([home,state.dragon,state.twin,...(state.haste?[]:state.ice)])).get(state.hero)
  if(q!=null&&move(q)&&!state.outcome&&q!==target)timer=setTimeout(walk,160)
  }

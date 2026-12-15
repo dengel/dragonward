@@ -4,6 +4,10 @@ The king asked for a moat. You brought a pair of enchanted boots.
 
 **[Play Dragonward II in your browser](https://dengel.github.io/dragonward/)** · 10 levels · 30 stars · 1 very nervous royal family
 
+[![Dragonward II cover featuring a knight casting a glowing wall between a dragon and the castle](media/Dragonward-II-cover.png)](https://dengel.github.io/dragonward/)
+
+[View the gameplay screenshots](media/) · [Download the cover and six screenshots](media/Dragonward-II-media.zip?raw=true)
+
 ## 🛡️ Your first turn
 
 You're the knight in blue. Every step leaves a magic wall behind you. You can walk straight through it. The dragon has to find another way around.
